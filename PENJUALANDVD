@@ -1,0 +1,569 @@
+create database modul2_PQSL;
+
+use modul2_PQSL;
+
+create table FAKULTAS(
+	ID_FAKULTAS SMALLINT primary key,
+	FAKULTAS VARCHAR(45)
+);
+
+create table STRATA(
+	ID_STRATA SMALLINT primary key,
+	SINGKAT VARCHAR(10),
+	STRATA VARCHAR(45)
+);
+
+create table JURUSAN(
+	ID_JURUSAN SMALLINT primary key,
+	ID_FAKULTAS SMALLINT,
+	JURUSAN VARCHAR(45),
+	foreign KEY(ID_FAKULTAS)
+		references modul2_PQSL.FAKULTAS(ID_FAKULTAS)
+);
+
+create table PROGRAM_STUDI(
+	ID_PROGRAM_STUDI SMALLINT primary key,
+	ID_STRATA SMALLINT,
+	ID_JURUSAN SMALLINT,
+	PROGRAM_STUDI VARCHAR(60),
+	foreign KEY(ID_STRATA)
+		references modul2_PQSL.STRATA(ID_STRATA),
+	foreign KEY(ID_JURUSAN)
+		references modul2_PQSL.JURUSAN(ID_JURUSAN)
+);
+
+create table SELEKSI_MASUK(
+	ID_SELEKSI_MASUK SMALLINT primary key,
+	SINGKAT VARCHAR(12),
+	SELEKSI_MASUK VARCHAR(50)
+);
+
+create table MAHASISWA(
+	NIM VARCHAR(15) primary key,
+	ID_SELEKSI_MASUK SMALLINT,
+	ID_PROGRAM_STUDI SMALLINT,
+	NAMA VARCHAR(45),
+	ANGKATAN SMALLINT,
+	TGL_LAHIR DATE,
+	KOTA_LAHIR VARCHAR(60),
+	JENIS_KELAMIN CHAR(1),
+	foreign KEY(ID_SELEKSI_MASUK)
+		references modul2_PQSL.SELEKSI_MASUK(ID_SELEKSI_MASUK),
+	foreign KEY(ID_PROGRAM_STUDI)
+		references modul2_PQSL.PROGRAM_STUDI(ID_PROGRAM_STUDI)
+);
+
+insert into FAKULTAS (ID_FAKULTAS, FAKULTAS)
+values (1, 'Ekonomi & Bisnis'),
+(2,'Ilmu Komputer');
+
+insert into STRATA (ID_STRATA, SINGKAT, STRATA)
+values (1, 'D1', 'Diploma'),
+(2, 'S1', 'Sarjana'),
+(3, 'S2', 'Magister');
+
+insert into JURUSAN (ID_JURUSAN, ID_FAKULTAS, JURUSAN)
+values (21, 2, 'Informatika'),
+(22, 2, 'Sistem Informasi'),
+(23, 2, 'Teknik Komputer');
+
+insert into PROGRAM_STUDI (ID_PROGRAM_STUDI, ID_STRATA, ID_JURUSAN, PROGRAM_STUDI)
+values (211, 2, 21, 'Teknik Informatika'),
+(212, 2, 21, 'Teknik Komputer'),
+(219, 3, 21, 'Magister Ilmu Komputer');
+
+insert into SELEKSI_MASUK (ID_SELEKSI_MASUK, SINGKAT, SELEKSI_MASUK)
+values (1, 'SNMPTN', 'SELEKSI NASIONAL MAHASISWA PERGURUAN TINGGI NEGERI'),
+(2, 'SBMPTN', 'SELEKSI BERSAMA MAHASISWA PERGURUAN TINGGI NEGERI');
+
+insert into MAHASISWA (NIM , ID_SELEKSI_MASUK, ID_PROGRAM_STUDI, NAMA, ANGKATAN, TGL_LAHIR, KOTA_LAHIR, JENIS_KELAMIN)
+values ('155150400', 1, 211, 'JONI', 2015, '1997-01-01', 'Malang', 'W'),
+('155150401', 2, 212, 'JONO', 2015, '1997-10-02', 'Situbondo', 'P');
+
+select*from FAKULTAS;
+select*from STRATA;
+select*from JURUSAN;
+select*from PROGRAM_STUDI;
+select*from SELEKSI_MASUK;
+select*from MAHASISWA;
+
+insert into MAHASISWA values ('155150402', 2, 211, 'JOKO', 2015, '1998-02-10', 'SURABAYA', 'M'),
+('155150403', 2, 211, 'JUJUN', 2015, '1997-09-27', 'BAYUWANGI', 'M');
+
+select*from MAHASISWA;
+
+create view LATIHAN_1 as
+select CONCAT(NIM, ID_SELEKSI_MASUK, ID_PROGRAM_STUDI) as NIM_GABUNGAN, NAMA,
+YEAR(CURDATE()) - YEAR(TGL_LAHIR) as UMUR
+from MAHASISWA;
+
+SELECT * FROM LATIHAN_1;
+
+create view LATIHAN_2 as
+select ID_PROGRAM_STUDI, ANGKATAN,
+COUNT(*) as JUMLAH_MAHASISWA
+from MAHASISWA
+GROUP by ID_PROGRAM_STUDI, ANGKATAN;
+
+SELECT * FROM LATIHAN_2;
+
+
+select M.NIM, M.NAMA, M.ANGKATAN, P.PROGRAM_STUDI, S.SELEKSI_MASUK
+from MAHASISWA M
+JOIN PROGRAM_STUDI P
+	on M.ID_PROGRAM_STUDI = P.ID_PROGRAM_STUDI
+JOIN SELEKSI_MASUK S
+	on M.ID_SELEKSI_MASUK = S.ID_SELEKSI_MASUK;
+
+select P.PROGRAM_STUDI, J.JURUSAN
+from JURUSAN J
+left JOIN PROGRAM_STUDI P 
+	on J.ID_JURUSAN = P.ID_JURUSAN;
+
+INSERT INTO MAHASISWA
+VALUES('155150404',1,212,'JESSY',2016,'1999-2-10','BANDUNG','F'),
+('155150405',2,219,'BAMBANG',2014,'1996-9-27','MAKASSAR','M');
+
+select*from MAHASISWA;
+
+CREATE TABLE MAHASISWA_PINDAHAN(
+	NIM VARCHAR(15) NOT NULL PRIMARY KEY,
+	ID_SELEKSI_MASUK SMALLINT,
+	FOREIGN KEY (ID_SELEKSI_MASUK) 
+		references SELEKSI_MASUK(ID_SELEKSI_MASUK),
+	ID_PROGRAM_STUDI SMALLINT,
+	FOREIGN KEY (ID_PROGRAM_STUDI) 
+		references PROGRAM_STUDI(ID_PROGRAM_STUDI),
+	NAMA VARCHAR(45),
+	ANGKATAN SMALLINT,
+	TGL_LAHIR DATE,
+	KOTA_LAHIR VARCHAR(60),
+	JENIS_KELAMIN CHAR(1) CHECK (JENIS_KELAMIN IN ('M','F'))
+);
+
+select*from MAHASISWA_PINDAHAN;
+
+INSERT INTO MAHASISWA_PINDAHAN
+VALUES ('155150500', 1 ,211,'BUDI',2015,'1997-3-3','BANYUWANGI','M'),
+('155150501', 2,212,'ANDI',2015,'1997-2-21','JAKARTA','M'),
+('155150502', 2 ,211,'DIMAS', 2015,'1998-4-11','SURABAYA','M'),
+('155150503', 2 ,211,'DIDIN',2015,'1997-2-26','BANDUNG','M');
+
+select*from MAHASISWA_PINDAHAN;
+
+select NIM, NAMA, JENIS_KELAMIN, KOTA_LAHIR, ANGKATAN
+from MAHASISWA
+where KOTA_LAHIR like'B%'
+
+union
+
+select NIM, NAMA, JENIS_KELAMIN, KOTA_LAHIR, ANGKATAN
+from MAHASISWA_PINDAHAN
+where NAMA like'D%'
+
+order by NIM;
+
+select NIM, NAMA, JENIS_KELAMIN, KOTA_LAHIR, ANGKATAN
+from MAHASISWA
+where ANGKATAN = 2015
+
+union
+
+select NIM, NAMA, JENIS_KELAMIN, KOTA_LAHIR, ANGKATAN
+from MAHASISWA_PINDAHAN
+where KOTA_LAHIR not like'M%'
+
+order by NIM;
+
+select*from MAHASISWA_PINDAHAN;
+
+UPDATE MAHASISWA
+SET KOTA_LAHIR = 'BANYUWANGI'
+WHERE NAMA = 'JUJUN';
+
+SELECT NAMA, KOTA_LAHIR
+FROM MAHASISWA
+WHERE NAMA = 'JUJUN';
+
+SELECT NIM, NAMA, ANGKATAN
+FROM MAHASISWA
+WHERE KOTA_LAHIR = (
+    SELECT KOTA_LAHIR
+    FROM MAHASISWA_PINDAHAN
+    WHERE NAMA = 'BUDI'
+);
+
+SELECT KOTA_LAHIR
+FROM MAHASISWA_PINDAHAN;
+
+SELECT NIM, NAMA, ANGKATAN
+FROM MAHASISWA
+WHERE KOTA_LAHIR IN (
+    SELECT KOTA_LAHIR
+    FROM MAHASISWA_PINDAHAN
+);
+
+SELECT NIM, NAMA, ANGKATAN
+FROM MAHASISWA
+WHERE KOTA_LAHIR = ANY (
+    SELECT KOTA_LAHIR
+    FROM MAHASISWA_PINDAHAN
+);
+
+SELECT NIM, NAMA, ANGKATAN
+FROM MAHASISWA
+WHERE KOTA_LAHIR = ALL (
+    SELECT KOTA_LAHIR
+    FROM MAHASISWA_PINDAHAN
+);
+
+
+CREATE PROCEDURE hitungMahasiswaProdi(
+    IN namaProdi VARCHAR(60),
+    OUT jumlahMahasiswa INT
+)
+BEGIN
+    SELECT COUNT(*) INTO jumlahMahasiswa
+    FROM MAHASISWA M
+    JOIN PROGRAM_STUDI P
+        ON M.ID_PROGRAM_STUDI = P.ID_PROGRAM_STUDI
+    WHERE P.PROGRAM_STUDI = namaProdi;
+END;
+
+CALL hitungMahasiswaProdi(
+    'Teknik Informatika',
+    @jumlah
+);
+
+SELECT @jumlah;
+
+ALTER TABLE MAHASISWA
+ADD IPK DECIMAL(3,2);
+UPDATE MAHASISWA
+SET IPK = 3.7
+WHERE NIM = '155150400';
+UPDATE MAHASISWA
+SET IPK = 3.4
+WHERE NIM = '155150401';
+UPDATE MAHASISWA
+SET IPK = 3.9
+WHERE NIM = '155150402';
+UPDATE MAHASISWA
+SET IPK = 3.2
+WHERE NIM = '155150403';
+
+UPDATE MAHASISWA
+SET IPK = 3.5
+WHERE NIM = '123456';
+UPDATE MAHASISWA
+SET IPK = 3.1
+WHERE NIM = '155150404';
+UPDATE MAHASISWA
+SET IPK = 3.8
+WHERE NIM = '155150405';
+
+SHOW COLUMNS FROM MAHASISWA;
+
+SELECT NIM, NAMA, IPK
+FROM MAHASISWA;
+
+DELIMITER $$
+
+CREATE PROCEDURE cekMahasiswaBerprestasi(
+    IN namaProdi VARCHAR(60)
+)
+BEGIN
+    DECLARE jumlahMahasiswa INT DEFAULT 0;
+
+    SELECT COUNT(*) INTO jumlahMahasiswa
+    FROM MAHASISWA M
+    JOIN PROGRAM_STUDI P
+        ON M.ID_PROGRAM_STUDI = P.ID_PROGRAM_STUDI
+    WHERE P.PROGRAM_STUDI = namaProdi
+    AND M.IPK >= 3.5;
+
+    SELECT jumlahMahasiswa AS 'Jumlah Mahasiswa Berprestasi';
+END $$
+
+DELIMITER ;
+
+CALL cekMahasiswaBerprestasi(
+    'Teknik Informatika'
+);
+
+DELIMITER $$
+
+CREATE TABLE DOSEN (
+ID_DOSEN SMALLINT NOT NULL PRIMARY KEY,
+NAMA_DOSEN VARCHAR(100) NOT NULL,
+JENIS_KELAMIN CHAR(1) NOT NULL CHECK (JENIS_KELAMIN IN ('W','P')),
+JUMLAH_MAHASISWA_BIMBINGAN INT NOT NULL DEFAULT 0
+);
+
+INSERT INTO DOSEN (ID_DOSEN, NAMA_DOSEN, JENIS_KELAMIN)
+VALUES
+(1, 'Dr. Andi Wijaya', 'P'),
+(2, 'Prof. Siti Aminah', 'W'),
+(3, 'Budi Santoso, M.Kom', 'P');
+
+ALTER TABLE mahasiswa
+ADD COLUMN DOSEN_PEMBIMBING SMALLINT,
+ADD CONSTRAINT fk_dosen_pembimbing
+FOREIGN KEY (DOSEN_PEMBIMBING) REFERENCES DOSEN(ID_DOSEN);
+
+DROP PROCEDURE IF EXISTS tambah_mahasiswa_pindahan;
+
+CREATE PROCEDURE tambah_mahasiswa_pindahan(
+    IN p_nim VARCHAR(15),
+    IN p_id_seleksi SMALLINT,
+    IN p_id_prodi SMALLINT,
+    IN p_nama VARCHAR(45),
+    IN p_angkatan SMALLINT,
+    IN p_tgl_lahir DATE,
+    IN p_kota_lahir VARCHAR(60),
+    IN p_jenis_kelamin CHAR(1)
+)
+BEGIN
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        SELECT 'Gagal menambahkan mahasiswa pindahan' AS status;
+    END;
+
+    START TRANSACTION;
+
+    INSERT INTO MAHASISWA_PINDAHAN
+    (NIM, ID_SELEKSI_MASUK, ID_PROGRAM_STUDI, NAMA, ANGKATAN, TGL_LAHIR, KOTA_LAHIR, JENIS_KELAMIN)
+    VALUES
+    (p_nim, p_id_seleksi, p_id_prodi, p_nama, p_angkatan, p_tgl_lahir, p_kota_lahir, p_jenis_kelamin);
+
+    COMMIT;
+
+    SELECT 'Data mahasiswa pindahan berhasil ditambahkan' AS status;
+END;
+
+SHOW PROCEDURE STATUS WHERE Db = 'modul2_pqsl';
+
+CALL tambah_mahasiswa_pindahan(
+'155150999',
+1,
+211,
+'TEST DINA',
+2016,
+'1998-01-01',
+'Malang',
+'M'
+);
+
+SELECT * FROM MAHASISWA_PINDAHAN;
+
+CREATE PROCEDURE tambah_dosen_pembimbing(
+    IN p_nim VARCHAR(15),
+    IN p_id_dosen SMALLINT
+)
+BEGIN
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        SELECT 'Gagal menambahkan dosen pembimbing' AS status;
+    END;
+
+    START TRANSACTION;
+
+    -- 1. update mahasiswa (isi dosen pembimbing)
+    UPDATE MAHASISWA
+    SET DOSEN_PEMBIMBING = p_id_dosen
+    WHERE NIM = p_nim;
+
+    -- 2. update jumlah bimbingan dosen
+    UPDATE DOSEN
+    SET JUMLAH_MAHASISWA_BIMBINGAN = JUMLAH_MAHASISWA_BIMBINGAN + 1
+    WHERE ID_DOSEN = p_id_dosen;
+
+    COMMIT;
+
+    SELECT 'Dosen pembimbing berhasil ditambahkan' AS status;
+end;
+
+CALL tambah_dosen_pembimbing(
+'155150400',
+1
+);
+
+SELECT NIM, NAMA, DOSEN_PEMBIMBING
+FROM MAHASISWA;
+
+SELECT * FROM DOSEN;
+
+CREATE PROCEDURE status_mahasiswa()
+begin
+	select
+	NIM,
+    NAMA,
+    ANGKATAN,
+    case  
+        WHEN ANGKATAN <= 2015 THEN 'Alumni'
+        ELSE 'Aktif'
+        END AS STATUS
+		FROM MAHASISWA;
+END;
+
+CALL status_mahasiswa();
+
+CREATE PROCEDURE jumlah_mahasiswa_per_angkatan(
+    IN tahun_awal INT
+)
+BEGIN
+    DECLARE th INT;
+    DECLARE batas INT;
+    SET th = tahun_awal;
+    SET batas = YEAR(CURDATE());
+
+    WHILE th <= batas DO
+    select
+    th AS TAHUN_ANGKATAN,
+    COUNT(M.NIM) AS JUMLAH_MAHASISWA
+    FROM MAHASISWA M
+    WHERE M.ANGKATAN = th;
+    SET th = th + 1;
+
+    END WHILE;
+END;
+
+CALL jumlah_mahasiswa_per_angkatan(2014);
+
+
+CREATE FUNCTION GetProgramStudiByNIM(p_nim VARCHAR(15))
+RETURNS VARCHAR(60)
+DETERMINISTIC
+BEGIN
+    DECLARE prodi VARCHAR(60);
+
+    SELECT P.PROGRAM_STUDI INTO prodi
+    FROM MAHASISWA M
+    JOIN PROGRAM_STUDI P
+        ON M.ID_PROGRAM_STUDI = P.ID_PROGRAM_STUDI
+    WHERE M.NIM = p_nim;
+
+    RETURN prodi;
+END;
+
+SELECT GetProgramStudiByNIM('155150400') AS PROGRAM_STUDI;
+
+
+CREATE FUNCTION HitungUmurMasuk(
+    p_tgl_lahir DATE,
+    p_angkatan INT
+)
+RETURNS INT
+DETERMINISTIC
+BEGIN
+    DECLARE umur INT;
+
+    SET umur = p_angkatan - YEAR(p_tgl_lahir);
+
+    RETURN umur;
+end;
+
+SELECT HitungUmurMasuk('1997-01-01', 2015) AS UMUR_SAAT_MASUK;
+
+
+CREATE FUNCTION ProfilMahasiswa(p_nim VARCHAR(15))
+RETURNS VARCHAR(255)
+DETERMINISTIC
+BEGIN
+    DECLARE hasil VARCHAR(255);
+
+    SELECT CONCAT(
+        M.NAMA, ' (',
+        CASE 
+            WHEN M.JENIS_KELAMIN = 'M' THEN 'Laki-laki'
+            ELSE 'Perempuan'
+        END,
+        '), Prodi: ', P.PROGRAM_STUDI,
+        ', Jurusan: ', J.JURUSAN,
+        ', Fakultas: ', F.FAKULTAS
+    )
+    INTO hasil
+    FROM MAHASISWA M
+    JOIN PROGRAM_STUDI P ON M.ID_PROGRAM_STUDI = P.ID_PROGRAM_STUDI
+    JOIN JURUSAN J ON P.ID_JURUSAN = J.ID_JURUSAN
+    JOIN FAKULTAS F ON J.ID_FAKULTAS = F.ID_FAKULTAS
+    WHERE M.NIM = p_nim;
+
+    RETURN hasil;
+end;
+
+SELECT ProfilMahasiswa('155150400') AS RingkasanProfil;
+
+CREATE TABLE log_mahasiswa (
+    id_log INT AUTO_INCREMENT PRIMARY KEY,
+    nim VARCHAR(15),
+    waktu_insert TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+
+CREATE TRIGGER trg_log_insert_mahasiswa
+AFTER INSERT ON MAHASISWA
+FOR EACH ROW
+BEGIN
+    INSERT INTO log_mahasiswa (nim)
+    VALUES (NEW.NIM);
+end;
+
+INSERT INTO mahasiswa (nim, nama, id_program_studi)
+VALUES ('155150999', 'Dina Test', 211);
+
+SELECT * FROM log_mahasiswa;
+
+
+CREATE TABLE mata_kuliah (
+    kode_mk VARCHAR(10) PRIMARY KEY,
+    nama_mk VARCHAR(100),
+    sks INT
+);
+
+CREATE TABLE krs (
+    id_krs INT AUTO_INCREMENT PRIMARY KEY,
+    nim VARCHAR(15),
+    kode_mk VARCHAR(10),
+    semester VARCHAR(6),
+    FOREIGN KEY (kode_mk) REFERENCES mata_kuliah(kode_mk)
+);
+
+INSERT INTO mata_kuliah VALUES
+('MK001', 'Basis Data', 3),
+('MK002', 'Algoritma', 4);
+
+
+CREATE TRIGGER trg_validasi_krs
+BEFORE INSERT ON krs
+FOR EACH ROW
+BEGIN
+    DECLARE total_sks INT;
+
+    -- hitung total SKS mahasiswa di semester yang sama
+    SELECT COALESCE(SUM(mk.sks), 0)
+    INTO total_sks
+    FROM krs k
+    JOIN mata_kuliah mk ON k.kode_mk = mk.kode_mk
+    WHERE k.nim = NEW.nim
+      AND k.semester = NEW.semester;
+
+    -- tambah SKS dari mata kuliah yang akan diambil
+    SELECT total_sks + 
+        (SELECT sks FROM mata_kuliah WHERE kode_mk = NEW.kode_mk)
+    INTO total_sks;
+
+    -- validasi maksimal SKS
+    IF total_sks > 24 THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Maksimal SKS 24 per semester!';
+    END IF;
+
+END;
+
+INSERT INTO krs (nim, kode_mk, semester)
+VALUES ('155150400', 'MK001', '20241');
+
+SELECT * FROM mata_kuliah;
